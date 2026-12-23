@@ -117,6 +117,14 @@ Initialize project-local storage in current working directory:
 togo init   # creates .togo.json in the current directory (project level)
 ```
 
+Lists created by older versions live in `todos.json` next to a `.togo` marker, or inside `.togo` itself. The global list was `~/.config/togo/todos.json`. `togo migrate` moves those onto `.togo.json`. With no `--source` flag it migrates the nearest project and the global list. `--source project` or `--source global` migrates one of them.
+
+```bash
+togo migrate
+```
+
+A `todos.json` with no `.togo` marker is left alone. An empty `.togo.json` from `togo init` is replaced when the old file still has tasks. If `.togo.json` and a legacy file contain different tasks, that directory is left unchanged.
+
 In the TUI, the header shows the active source as `source: project` or `source: global`.
 
 ### Managing Tasks
@@ -203,6 +211,7 @@ The shell will show only tasks containing "me"—perfect for quick selection.
 - `togo delete [task]` - Remove a task permanently
 - `togo list [flags]` - View tasks (`--all`, `--archived`)
 - `togo init` - Create an empty `.togo.json` file in the current directory (enable project-local storage)
+- `togo migrate` - Move a legacy `.togo` / `todos.json` list to `.togo.json`
 
 Notes:
 
