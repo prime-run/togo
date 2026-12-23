@@ -36,7 +36,7 @@ func (m TodoTableModel) View() string {
 		var confirmMessage string
 		action := "delete"
 		if m.mode == ModeArchiveConfirm {
-			action = "archive"
+			action = m.archiveConfirmVerb()
 		}
 		if len(m.selectedTodoIDs) > 0 && m.bulkActionActive {
 			confirmMessage = fmt.Sprintf("Are you sure you want to %s %d selected tasks?", action, len(m.selectedTodoIDs))
@@ -84,6 +84,11 @@ func (m TodoTableModel) View() string {
 			sourceText += " (" + m.projectName + ")"
 		}
 	}
+	if m.skipConfirmations {
+		sourceText += "  |  skip confirmations: on"
+	} else {
+		sourceText += "  |  skip confirmations: off"
+	}
 	leftSide := titleBarStyle.Render(listTitle + sourceText)
 	rightSide := successMessageStyle.Render(m.statusMessage)
 
@@ -107,6 +112,7 @@ func (m TodoTableModel) View() string {
 			"\n→ " + confirmBtnStyle.Render("enter") + ": view details" +
 			"\n→ " + confirmBtnStyle.Render("a") + ": add new task" +
 			"\n→ " + confirmBtnStyle.Render("s") + ": switch source (project/global)" +
+			"\n→ " + confirmBtnStyle.Render("c") + ": toggle confirmations" +
 			"\n→ " + confirmBtnStyle.Render("q") + ": quit" +
 			"\n→ " + confirmBtnStyle.Render(".") + ": toggle help"
 	} else {
@@ -119,6 +125,7 @@ func (m TodoTableModel) View() string {
 			"\n→ " + confirmBtnStyle.Render("enter") + ": view details" +
 			"\n→ " + confirmBtnStyle.Render("a") + ": add new task" +
 			"\n→ " + confirmBtnStyle.Render("s") + ": switch source (project/global)" +
+			"\n→ " + confirmBtnStyle.Render("c") + ": toggle confirmations" +
 			"\n→ " + confirmBtnStyle.Render("q") + ": quit" +
 			"\n→ " + confirmBtnStyle.Render(".") + ": toggle help"
 	}
