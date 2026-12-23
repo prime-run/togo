@@ -256,6 +256,7 @@ The shell will show only tasks containing "me"—perfect for quick selection.
 Notes:
 
 - All commands accept `--source|-s {project|global}` to control where tasks are read/written.
+- `--skip-confirmations` / `-y` skips delete and archive confirmations for that command. The default lives in `~/.togo/config.json` as `skip_confirmations`. In the TUI, `c` toggles it and saves the file. Archive asks for confirmation unless this is on.
 
 ### Features in Depth
 

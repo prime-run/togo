@@ -136,6 +136,9 @@ func selectTodo(todos []model.Todo) (model.Todo, error) {
 }
 
 func confirmDelete(title string) bool {
+	if skipConfirmations {
+		return true
+	}
 	prompt := promptui.Prompt{
 		Label:     fmt.Sprintf("Are you sure you want to delete \"%s\"", title),
 		IsConfirm: true,
