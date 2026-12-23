@@ -17,6 +17,7 @@ togo is a command line task/todo management utility designed to be simple, fast,
 </div>
 
 - [Features](#features)
+- [Version 2.0.0](#version-200)
 - [Installation](#installation)
   - [Arch Linux](#arch-linux)
   - [Pre-built Binaries (Recommended)](#pre-built-binaries-recommended)
@@ -42,6 +43,50 @@ togo is a command line task/todo management utility designed to be simple, fast,
 - **Tab Completion**: Shell completion with fuzzy matching support built into the completion script.
 - **Project/Global Sources**: Load/save from the closest `.togo.json` file in the project tree, with a global fallback. Force with `--source project|global`.
 
+## Version 2.0.0
+
+2.0.0 stores every task list in one file, `.togo.json`. Older files are left on disk and are not read until you migrate them. This release also adds `togo migrate`, editing a task title in the TUI with `e`, standard ☐ and ☑ checkboxes that do not need a Nerd Font, and fixes for saving across project and global in one session, project file lookup, and reusing an id when `next_id` in the file is stale.
+
+### Where tasks are stored now
+
+- **Project**: the nearest `.togo.json`, walking up from the working directory. That file is both the project marker and the task list. `togo init` creates it in the current directory.
+- **Global**: `~/.config/togo/.togo.json`, or `$XDG_CONFIG_HOME/togo/.togo.json` when `XDG_CONFIG_HOME` is set.
+
+If no `.togo.json` is found, project mode falls back to the global list. An unmigrated project can look empty, or it can show your global tasks instead of the project ones.
+
+### What 2.0.0 no longer reads
+
+- A project made of an empty `.togo` marker plus `todos.json` beside it.
+- An older project whose tasks were stored inside the `.togo` file itself.
+- The global file `~/.config/togo/todos.json` (or `$XDG_CONFIG_HOME/togo/todos.json`).
+
+### How to migrate
+
+From the project directory:
+
+```bash
+togo migrate
+```
+
+With no `--source` flag this migrates the nearest project list and the global list. Limit it with `--source project` or `--source global`.
+
+`togo migrate` moves `todos.json` next to a `.togo` marker onto `.togo.json` and removes the empty marker. If the tasks lived inside `.togo`, that file is renamed to `.togo.json`. The global `todos.json` is renamed the same way. An empty `.togo.json` created by `togo init` is replaced when the old file still has tasks. A `todos.json` with no `.togo` marker is not a togo project and is left alone. If `.togo.json` and a legacy file contain different tasks, nothing in that directory is changed and the command exits with an error.
+
+You can move the files yourself instead:
+
+```bash
+# project, from the directory that contains the .togo marker
+mv todos.json .togo.json
+rm .togo
+
+# older layout, tasks stored inside .togo
+mv .togo .togo.json
+
+# global
+mv ~/.config/togo/todos.json ~/.config/togo/.togo.json
+```
+
+Do this before `togo init` in a directory that already has a legacy list. `togo init` writes a new empty `.togo.json`, and that empty file is what togo will load. `togo migrate` replaces that empty file when the legacy list still has tasks.
 
 ## Installation
 
@@ -114,8 +159,11 @@ togo list --source global
 Initialize project-local storage in current working directory:
 
 ```bash
-togo init   # creates .togo.json in the current directory (project level)
+togo init      # creates .togo.json in the current directory (project level)
+togo migrate   # moves a legacy .togo / todos.json list onto .togo.json
 ```
+
+See [Version 2.0.0](#version-200) for what changed and how migration treats existing files.
 
 In the TUI, the header shows the active source as `source: project` or `source: global`.
 
@@ -203,6 +251,7 @@ The shell will show only tasks containing "me"—perfect for quick selection.
 - `togo delete [task]` - Remove a task permanently
 - `togo list [flags]` - View tasks (`--all`, `--archived`)
 - `togo init` - Create an empty `.togo.json` file in the current directory (enable project-local storage)
+- `togo migrate` - Move a legacy `.togo` / `todos.json` list to `.togo.json`
 
 Notes:
 
