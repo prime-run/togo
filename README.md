@@ -40,7 +40,7 @@ togo is a command line task/todo management utility designed to be simple, fast,
 - **Vim Keybinds**: A handful of Vim actions are built into the TUI (more will be added soon).
 - **Fuzzy Search & Filtering**: Find tasks quickly with partial name matching.
 - **Tab Completion**: Shell completion with fuzzy matching support built into the completion script.
-- **Project/Global Sources**: Load/save from the closest `.togo` file in the project tree, with a global fallback. Force with `--source project|global`.
+- **Project/Global Sources**: Load/save from the closest `.togo.json` file in the project tree, with a global fallback. Force with `--source project|global`.
 
 
 ## Installation
@@ -97,8 +97,8 @@ togo add Call the client about project scope
 
 Togo tasks can be loaded/saved in 2 levels:
 
-- **project** (default): Uses a `todos.json` file in project directory. Togo searches upward through parent directories to find the nearest `todos.json` file, creating a hierarchical task structure. If no project file is found, it falls back to the global storage.
-- **global**: Reads `personal` task file under `~/.config/togo/todos.json`.
+- **project** (default): Uses a `.togo.json` file in the project directory. Togo searches upward through parent directories to find the nearest `.togo.json`. If no project file is found, it falls back to the global storage.
+- **global**: Reads the personal task file under `~/.config/togo/.togo.json`.
 
 Control the storage location with the `--source` flag:
 
@@ -114,7 +114,7 @@ togo list --source global
 Initialize project-local storage in current working directory:
 
 ```bash
-togo init   # initializes todos.json file in the current directory (project level)
+togo init   # creates .togo.json in the current directory (project level)
 ```
 
 In the TUI, the header shows the active source as `source: project` or `source: global`.
@@ -202,7 +202,7 @@ The shell will show only tasks containing "me"—perfect for quick selection.
 - `togo unarchive [task]` - Restore an archived task
 - `togo delete [task]` - Remove a task permanently
 - `togo list [flags]` - View tasks (`--all`, `--archived`)
-- `togo init` - Create an empty `todos.json` file in the current directory (enable project-local storage)
+- `togo init` - Create an empty `.togo.json` file in the current directory (enable project-local storage)
 
 Notes:
 
@@ -250,8 +250,8 @@ togo completion fish > ~/.config/fish/completions/togo.fish
 
 > Storage locations:
 >
-> - Project: nearest `./todos.json` file (JSON).
-> - Global: `$XDG_CONFIG_HOME/togo/todos.json` (or `$HOME/.config/togo/todos.json`).
+> - Project: nearest `./.togo.json` file (JSON).
+> - Global: `$XDG_CONFIG_HOME/togo/.togo.json` (or `$HOME/.config/togo/.togo.json`).
 
 ## Built With 🔧
 
