@@ -4,13 +4,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/prime-run/togo/model"
 	"github.com/prime-run/togo/ui"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/spf13/cobra"
 )
 
-var TodoFileName = ".togo.json"
+var TodoFileName = model.TodoFileName
 var sourceFlag string = "project"
 
 var rootCmd = &cobra.Command{

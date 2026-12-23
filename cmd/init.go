@@ -23,9 +23,12 @@ var initCmd = &cobra.Command{
 
 		todosPath := filepath.Join(cwd, TodoFileName)
 
-		if _, err := os.Stat(todosPath); !os.IsNotExist(err) {
+		if _, err := os.Stat(todosPath); err == nil {
 			fmt.Println("Project storage already initialized in:", cwd)
 			return
+		} else if !os.IsNotExist(err) {
+			fmt.Println("Error checking project storage:", err)
+			os.Exit(1)
 		}
 
 		tlist := model.NewTodoList()

@@ -57,6 +57,7 @@ func LoadTodoListWithSource(filename, source string) (*TodoList, error) {
 	for i, todo := range tl.Todos {
 		tl.TodoByID[todo.ID] = i
 	}
+	tl.normalizeNextID()
 	return &tl, nil
 }
 
@@ -81,7 +82,24 @@ func (tl *TodoList) rebuildIndex() {
 	}
 }
 
+// normalizeNextID makes sure NextID is free. .togo.json can be written by
+// hand, by scripts or by other tools, and a stale next_id there used to make
+// Add hand out an id that was already taken, which corrupts TodoByID and every
+// lookup that goes through it (Edit, Toggle, Archive, Delete, ...).
+func (tl *TodoList) normalizeNextID() {
+	maxID := 0
+	for _, todo := range tl.Todos {
+		if todo.ID > maxID {
+			maxID = todo.ID
+		}
+	}
+	if tl.NextID <= maxID {
+		tl.NextID = maxID + 1
+	}
+}
+
 func (tl *TodoList) Add(title string) *Todo {
+	tl.normalizeNextID()
 	todo := Todo{
 		ID:        tl.NextID,
 		Title:     title,
@@ -176,6 +194,12 @@ func LoadTodoList(filename string) (*TodoList, error) {
 	return LoadTodoListWithSource(filename, "project")
 }
 
+// TodoFileName is the task list for project and global storage.
+// The nearest file with this name, walking up from the working directory,
+// is the project root. Global storage uses the same name under the user
+// config directory.
+const TodoFileName = ".togo.json"
+
 func getDataDir() (string, error) {
 	cacheDir, err := os.UserConfigDir()
 	if err != nil {
@@ -216,7 +240,7 @@ func findClosestTogoFile() (string, bool) {
 	}
 	dir := cwd
 	for {
-		candidate := filepath.Join(dir, ".togo.json")
+		candidate := filepath.Join(dir, TodoFileName)
 		if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
 			return candidate, true
 		}
@@ -236,7 +260,7 @@ func GetProjectRootName() (string, bool) {
 	}
 	dir := cwd
 	for {
-		candidate := filepath.Join(dir, ".togo.json")
+		candidate := filepath.Join(dir, TodoFileName)
 		if st, err := os.Stat(candidate); err == nil && !st.IsDir() {
 			return filepath.Base(dir), true
 		}
